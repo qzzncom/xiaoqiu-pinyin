@@ -1,0 +1,28 @@
+{
+  "cases": 16,
+  "qwen_first_call_ms": 1070.371,
+  "clef_first_call_ms": 15220.85,
+  "clef_consistent": 16,
+  "notes": "16 synthetic Mandarin instances with identical initials, two alternatives per context and one warmup per engine. Qwen over a local pipe. Clef through an already running local service, initially unloaded. Each reverse choice request immediately follows the forward one. Not an estimate of general accuracy.",
+  "qwen": {
+    "correct": 15,
+    "median_ms": 26.516,
+    "mean_ms": 25.762,
+    "min_ms": 15.539,
+    "max_ms": 33.175
+  },
+  "clef": {
+    "correct": 16,
+    "median_ms": 101.918,
+    "mean_ms": 158.204,
+    "min_ms": 92.484,
+    "max_ms": 584.337
+  },
+  "clef_reversed": {
+    "correct": 16,
+    "median_ms": 93.384,
+    "mean_ms": 93.456,
+    "min_ms": 92.133,
+    "max_ms": 94.879
+  }
+}

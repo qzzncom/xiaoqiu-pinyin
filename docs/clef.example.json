@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "scope": "ambiguous",
+  "port": 18246,
+  "confidence": 0.95,
+  "timeout": 5,
+  "onlyLoaded": true
+}

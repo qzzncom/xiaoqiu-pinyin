@@ -1,0 +1,20 @@
+label,start_ns,duration_ns,overlap_with_other_device_ns
+Neural Engine Prediction,4146394625,2135416,0
+Neural Engine Prediction,4189630125,1736291,0
+Neural Engine Prediction,4270793583,2407500,473417
+Neural Engine Prediction,4357206875,1487708,0
+Neural Engine Prediction,4437292041,1477584,0
+Neural Engine Prediction,4442088958,1350292,0
+Neural Engine Prediction,4527934958,2181792,0
+Neural Engine Prediction,4598972708,1487708,0
+Qiyu CoreML Metal Compute,4204860541,657625,0
+Qiyu CoreML Metal Compute,4272259125,426875,426875
+Qiyu CoreML Metal Compute,4273154541,951084,46542
+Qiyu CoreML Metal Compute,4359896041,414250,0
+Qiyu CoreML Metal Compute,4361247541,657209,0
+Qiyu CoreML Metal Compute,4438914750,417875,0
+Qiyu CoreML Metal Compute,4441035500,654541,0
+Qiyu CoreML Metal Compute,4525425041,433542,0
+Qiyu CoreML Metal Compute,4526797375,663166,0
+Qiyu CoreML Metal Compute,4602490291,422000,0
+Qiyu CoreML Metal Compute,4604839500,725125,0

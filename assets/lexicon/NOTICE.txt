@@ -1,0 +1,28 @@
+小秋拼音输入法 · 全拼基础词典
+Xiaoqiu Pinyin · Full-pinyin lexicon
+
+本词典改编自 amzxyz（AMZ）与万象拼音项目贡献者维护的万象词库。
+上游词库采用知识共享署名 4.0 国际许可协议（CC BY 4.0）。
+本词典中的补充词条和词库改编部分沿用同一许可。
+
+许可文本
+https://creativecommons.org/licenses/by/4.0/legalcode.zh-hans
+https://github.com/amzxyz/rime-wanxiang/blob/v18.4.3/LICENSE
+
+数据来源
+https://github.com/amzxyz/rime-wanxiang
+https://github.com/amzxyz/rime-wanxiang-data
+https://github.com/amzxyz/rime-wanxiang-data/blob/wanxiang/LICENSE-SCOPE.md
+
+取自万象拼音 v18.4.3 标准版（Base），源文件位于 dicts 目录。
+https://github.com/amzxyz/rime-wanxiang/releases/tag/v18.4.3
+原始字表和词表为 zi、jichu、duoyin、diming、mingren、yiren。
+
+小秋拼音输入法作了以下改编
+• 筛选字词、地名和人名，保留常见多音字和不同读音的词条。
+• 转为无声调小写拼音，用 v 表示 ü，补充 lue、nue 等拼写。
+• 调整部分拼法，合并同词同音条目，以最高权重为准。
+• 补充输入法、计算机和音视频等词条，转换为本地检索格式。
+
+本词典按现状提供，无任何担保。原作者未对小秋拼音输入法作出背书。
+本说明仅适用于词典数据。应用、语言模型和其他组件按各自许可处理。

@@ -1,0 +1,578 @@
+[
+  {
+    "text": "我想买点牛奶和面包。",
+    "docs": [
+      "我明天要去长沙。",
+      "我明天要去超市。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 15.539,
+    "ctime": 584.337,
+    "rtime": 93.067,
+    "scores": [
+      -8.15625,
+      -6.625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9986,
+      "probabilities": {
+        "A": 0.0014,
+        "B": 0.9986
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9975,
+      "probabilities": {
+        "A": 0.9975,
+        "B": 0.0025
+      }
+    }
+  },
+  {
+    "text": "每天早上都要背二十个单词。",
+    "docs": [
+      "我最近在学英语。",
+      "我最近在学音乐。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 28.182,
+    "ctime": 95.53,
+    "rtime": 92.965,
+    "scores": [
+      -6.8125,
+      -10.515625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9955,
+      "probabilities": {
+        "A": 0.9955,
+        "B": 0.0045
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9985,
+      "probabilities": {
+        "A": 0.0015,
+        "B": 0.9985
+      }
+    }
+  },
+  {
+    "text": "我已经买好电影票了。",
+    "docs": [
+      "我们下午去医院。",
+      "我们下午去影院。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 18.389,
+    "ctime": 92.484,
+    "rtime": 92.951,
+    "scores": [
+      -8.25,
+      -2.5625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9969,
+      "probabilities": {
+        "A": 0.0031,
+        "B": 0.9969
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9962,
+      "probabilities": {
+        "A": 0.9962,
+        "B": 0.0038
+      }
+    }
+  },
+  {
+    "text": "还有十分钟就要开演了。",
+    "docs": [
+      "我快到剧场了。",
+      "我快到机场了。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 20.616,
+    "ctime": 132.493,
+    "rtime": 92.133,
+    "scores": [
+      3.4375,
+      -5.0
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9965,
+      "probabilities": {
+        "A": 0.9965,
+        "B": 0.0035
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9976,
+      "probabilities": {
+        "A": 0.0024,
+        "B": 0.9976
+      }
+    }
+  },
+  {
+    "text": "她每晚都要批改作业。",
+    "docs": [
+      "她是一名老师。",
+      "她是一名律师。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 23.487,
+    "ctime": 132.925,
+    "rtime": 93.615,
+    "scores": [
+      -3.0,
+      -6.6875
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9958,
+      "probabilities": {
+        "A": 0.9958,
+        "B": 0.0042
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9975,
+      "probabilities": {
+        "A": 0.0025,
+        "B": 0.9975
+      }
+    }
+  },
+  {
+    "text": "医生让我去做个脑部检查。",
+    "docs": [
+      "我的电脑出问题了。",
+      "我的大脑出问题了。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 23.042,
+    "ctime": 94.888,
+    "rtime": 93.343,
+    "scores": [
+      -9.265625,
+      -0.4375
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.8019,
+      "probabilities": {
+        "A": 0.1981,
+        "B": 0.8019
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9728,
+      "probabilities": {
+        "A": 0.9728,
+        "B": 0.0272
+      }
+    }
+  },
+  {
+    "text": "各部门都要汇报季度业绩。",
+    "docs": [
+      "我晚上要参加一个会议。",
+      "我晚上要参加一个婚宴。"
+    ],
+    "gold": 0,
+    "qwin": 1,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 26.338,
+    "ctime": 137.933,
+    "rtime": 94.279,
+    "scores": [
+      -10.078125,
+      -10.015625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9914,
+      "probabilities": {
+        "A": 0.9914,
+        "B": 0.0086
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9937,
+      "probabilities": {
+        "A": 0.0063,
+        "B": 0.9937
+      }
+    }
+  },
+  {
+    "text": "一居室的月租要五千块。",
+    "docs": [
+      "我家附近新建了一座公园。",
+      "我家附近新建了一座公寓。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 27.967,
+    "ctime": 403.844,
+    "rtime": 93.813,
+    "scores": [
+      -9.0625,
+      -6.875
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9915,
+      "probabilities": {
+        "A": 0.0085,
+        "B": 0.9915
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9967,
+      "probabilities": {
+        "A": 0.9967,
+        "B": 0.0033
+      }
+    }
+  },
+  {
+    "text": "高铁票已经买好了。",
+    "docs": [
+      "我明天要去长沙。",
+      "我明天要去超市。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 26.411,
+    "ctime": 97.355,
+    "rtime": 93.264,
+    "scores": [
+      -8.625,
+      -9.3125
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9958,
+      "probabilities": {
+        "A": 0.9958,
+        "B": 0.0042
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9982,
+      "probabilities": {
+        "A": 0.0018,
+        "B": 0.9982
+      }
+    }
+  },
+  {
+    "text": "现在已经能弹钢琴了。",
+    "docs": [
+      "我最近在学英语。",
+      "我最近在学音乐。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 27.658,
+    "ctime": 133.236,
+    "rtime": 93.164,
+    "scores": [
+      -8.03125,
+      -0.125
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9883,
+      "probabilities": {
+        "A": 0.0117,
+        "B": 0.9883
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.993,
+      "probabilities": {
+        "A": 0.993,
+        "B": 0.007
+      }
+    }
+  },
+  {
+    "text": "医生说该去复查了。",
+    "docs": [
+      "我们下午去医院。",
+      "我们下午去影院。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 27.433,
+    "ctime": 93.074,
+    "rtime": 94.879,
+    "scores": [
+      -6.5,
+      -8.75
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9881,
+      "probabilities": {
+        "A": 0.9881,
+        "B": 0.0119
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9893,
+      "probabilities": {
+        "A": 0.0107,
+        "B": 0.9893
+      }
+    }
+  },
+  {
+    "text": "航班推迟了两个小时。",
+    "docs": [
+      "我快到剧场了。",
+      "我快到机场了。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 26.273,
+    "ctime": 95.368,
+    "rtime": 94.152,
+    "scores": [
+      -9.03125,
+      -5.625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9958,
+      "probabilities": {
+        "A": 0.0042,
+        "B": 0.9958
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9962,
+      "probabilities": {
+        "A": 0.9962,
+        "B": 0.0038
+      }
+    }
+  },
+  {
+    "text": "她明天要出庭为被告辩护。",
+    "docs": [
+      "她是一名老师。",
+      "她是一名律师。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 29.898,
+    "ctime": 95.356,
+    "rtime": 93.425,
+    "scores": [
+      -6.125,
+      2.375
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9981,
+      "probabilities": {
+        "A": 0.0019,
+        "B": 0.9981
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9968,
+      "probabilities": {
+        "A": 0.9968,
+        "B": 0.0032
+      }
+    }
+  },
+  {
+    "text": "重装系统也没用。",
+    "docs": [
+      "我的电脑出问题了。",
+      "我的大脑出问题了。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 26.62,
+    "ctime": 96.346,
+    "rtime": 92.999,
+    "scores": [
+      -5.125,
+      -6.625
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9875,
+      "probabilities": {
+        "A": 0.9875,
+        "B": 0.0125
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9768,
+      "probabilities": {
+        "A": 0.0232,
+        "B": 0.9768
+      }
+    }
+  },
+  {
+    "text": "我得先给新郎新娘准备红包。",
+    "docs": [
+      "我晚上要参加一个会议。",
+      "我晚上要参加一个婚宴。"
+    ],
+    "gold": 1,
+    "qwin": 1,
+    "cwin": 1,
+    "rwin": 1,
+    "qtime": 33.175,
+    "ctime": 106.482,
+    "rtime": 93.671,
+    "scores": [
+      -9.0,
+      -3.375
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9981,
+      "probabilities": {
+        "A": 0.0019,
+        "B": 0.9981
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9959,
+      "probabilities": {
+        "A": 0.9959,
+        "B": 0.0041
+      }
+    }
+  },
+  {
+    "text": "现在每天都有人去那儿散步赏花。",
+    "docs": [
+      "我家附近新建了一座公园。",
+      "我家附近新建了一座公寓。"
+    ],
+    "gold": 0,
+    "qwin": 0,
+    "cwin": 0,
+    "rwin": 0,
+    "qtime": 31.158,
+    "ctime": 139.609,
+    "rtime": 93.568,
+    "scores": [
+      -7.75,
+      -9.46875
+    ],
+    "result": {
+      "type": "choice",
+      "choice": "A",
+      "confidence": 0.9972,
+      "probabilities": {
+        "A": 0.9972,
+        "B": 0.0028
+      }
+    },
+    "reverse": {
+      "type": "choice",
+      "choice": "B",
+      "confidence": 0.9985,
+      "probabilities": {
+        "A": 0.0015,
+        "B": 0.9985
+      }
+    }
+  }
+]

@@ -1,0 +1,30 @@
+小秋拼音输入法  @VERSION@
+
+仅支持搭载 Apple 芯片且运行 macOS 15 或更高版本的 Mac。
+
+安装与更新
+1. 保存正在输入的文字，先切换到其他输入法。
+2. 双击「安装小秋拼音.command」。终端窗口显示安装完成后，在菜单栏的输入法列表中选择「小秋拼音输入法」。如果未出现，请退出登录后重新登录。
+3. 打开「文本编辑」，键入 nihao 并按空格，试试「你好」。也可用 wjtbxqsx 输入「我今天不想去上学」。
+
+应用安装在当前用户的 ~/Library/Input Methods/ 目录，不需要管理员权限。日常打字离线可用，无需安装 Rust 或 Python。
+设置可从输入法菜单打开，也可直接双击本磁盘映像内的「小秋拼音设置.app」。若希望推出映像后仍能单独打开设置，可将该应用拷贝到「应用程序」文件夹。
+
+可选的 Qwen3 重排
+日常输入和快速纠错不需要额外下载。若要在本机复核疑难词，参阅映像内的「Qwen3 自行下载与设置.md」或在线指南。
+https://github.com/qzzncom/xiaoqiu-pinyin/blob/v@VERSION@/docs/QWEN3.md
+
+安全提示
+此版本使用本地临时签名，未经 Apple 公证。请从下方项目的 Releases 下载，核对同版本 .sha256 文件。macOS 可能阻止打开下载的程序。若无法确认来源，请勿运行，可改用仓库说明从源码构建。不要关闭系统安全保护。
+
+卸载
+切换到其他输入法，双击「卸载小秋拼音.command」，输入 y 后回车确认。输入法会停用并移到废纸篓。另存的设置应用可手动移除。个人词库和选词记录保留在 ~/Library/Application Support/Xiaoqiu/，其中的明文文件请妥善保管。
+
+项目及下载
+https://github.com/qzzncom/xiaoqiu-pinyin/releases/tag/v@VERSION@
+对应版本源码
+https://github.com/qzzncom/xiaoqiu-pinyin/tree/v@VERSION@
+开发者网站
+https://qzzn.com/tools/ime
+
+项目代码采用 GPL-3.0。许可、第三方声明和资源来源见 LICENSE、THIRD_PARTY_NOTICES.md 及 licenses/，也可从输入法菜单进入「关于小秋拼音输入法」查看模型和词库署名。

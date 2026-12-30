@@ -1,0 +1,27 @@
+小秋拼音输入法 · 内置中文语言模型
+
+Nova GPT-2 v1
+© Nova contributors · GPL-3.0
+模型由 Nova 星语输入法项目的贡献者训练并发布。小秋使用该模型预测中文候选、为整句评分并进行快速纠错。
+
+原始权重
+https://github.com/nova-ime/nova-model/releases/tag/v1
+文件名为 gpt2.gguf，SHA-256 为
+b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3
+
+训练说明
+https://github.com/nova-ime/nova-model
+上游以 UER 的中文 GPT-2 为底座继续训练。
+https://huggingface.co/uer/gpt2-chinese-cluecorpussmall
+
+小秋的适配工作
+2026-12-29，小秋在本机将发布版权重转换为 Core ML 模型和配套字表，未对该权重再次训练。小秋使用自己的 Rust 拼音解码、候选合并和纠错逻辑，macOS 客户端通过 InputMethodKit 接收输入。
+
+转换工具
+重建脚本 scripts/model.sh 使用 Nova 项目提供的 gguf_to_coreml.py。该工具仅用于准备资源，打字时不需要运行它。
+https://github.com/nova-ime/nova-macos/blob/1fd649233ccd855f848877092db58dd09ff3b230/nova-lm/tools/gguf_to_coreml.py
+
+模型许可
+随附的 LICENSE-GPL3.txt 收录 GNU General Public License 第 3 版全文。
+https://github.com/nova-ime/nova-model/blob/main/LICENSE
+词库来源和许可另见 Lexicon-NOTICE.txt。
