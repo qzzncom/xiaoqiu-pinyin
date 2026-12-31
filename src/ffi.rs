@@ -103,3 +103,34 @@ pub extern "C" fn xq_status() -> *const c_char {
 pub unsafe extern "C" fn xq_review(p: *mut c_void, op: i32) -> *const c_char {
     visit(p, |s| s.review(op))
 }
+
+#[no_mangle]
+pub unsafe extern "C" fn xq_set_learning(p: *mut c_void, enabled: i32) {
+    if let Some(session) = p.cast::<Session>().as_mut() {
+        session.set_learning(enabled != 0);
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn xq_learn_retained(
+    p: *mut c_void,
+    token: u64,
+    start: u32,
+    len: u32,
+) -> i32 {
+    catch_unwind(AssertUnwindSafe(|| {
+        p.cast::<Session>()
+            .as_mut()
+            .is_some_and(|s| s.learn_retained(token, start as usize, len as usize))
+    }))
+    .unwrap_or(false) as i32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn xq_finish_learning(p: *mut c_void, token: u64) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        if let Some(session) = p.cast::<Session>().as_mut() {
+            session.finish_learning(token);
+        }
+    }));
+}

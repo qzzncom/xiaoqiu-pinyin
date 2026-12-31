@@ -1,0 +1,10 @@
+learning034 0.3.4 full 2 轮 35 ms/键 MallocLargeCache=0
+首选 50/50  前五 50/50  超时 0  双路 42
+预热 3730.9 ms  含启动峰值 548.2 MiB  末次 322.6 MiB  打字时超过 500 MB 的采样占 0.0%
+physical_MiB   n=3980  mean=308.552  p50=310.174  p95=323.299  max=324.799
+sync_ms        n=642  mean=0.289  p50=0.202  p95=0.876  max=1.430
+tail_ms        n=50  mean=35.356  p50=33.175  p95=91.185  max=117.871
+final_ms       n=50  mean=35.783  p50=33.580  p95=92.484  max=118.944
+ane_ms         n=50  mean=2.466  p50=3.069  p95=4.385  max=5.334
+gpu_ms         n=42  mean=42.463  p50=38.792  p95=92.484  max=118.944
+commit_ms      n=50  mean=0.016  p50=0.017  p95=0.025  max=0.043

@@ -14,7 +14,8 @@ mkdir -p "$app/Contents/Resources/model"
 cp assets/model/NOTICE.txt assets/model/LICENSE-GPL3.txt "$app/Contents/Resources/model/"
 cp assets/lexicon/NOTICE.txt "$app/Contents/Resources/Lexicon-NOTICE.txt"
 xcrun swiftc -swift-version 5 -target arm64-apple-macosx15.0 -O -module-name XiaoqiuSettings \
-    macos/Credits.swift macos/ReviewSettings.swift macos/LexiconManager.swift macos/tools/settings/main.swift -o "$app/Contents/MacOS/XiaoqiuSettings"
+    macos/Credits.swift macos/ReviewSettings.swift macos/LearningHistory.swift macos/LearningSettings.swift \
+    macos/LexiconManager.swift macos/tools/settings/main.swift -o "$app/Contents/MacOS/XiaoqiuSettings"
 version=$(plutil -extract CFBundleShortVersionString raw -o - macos/Info.plist)
 build=$(plutil -extract CFBundleVersion raw -o - macos/Info.plist)
 cat > "$app/Contents/Info.plist" <<PLIST

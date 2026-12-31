@@ -183,6 +183,8 @@ impl Group {
                         .as_deref(),
                     Some(
                         "selected.tsv"
+                            | ".learning.lock"
+                            | "selected.tmp"
                             | "phrases.tsv"
                             | "lexicon.bin"
                             | "phrases.previous.tsv"

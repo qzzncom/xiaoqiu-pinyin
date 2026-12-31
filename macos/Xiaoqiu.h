@@ -10,6 +10,9 @@ void *xq_session(void);
 void xq_destroy(void *session);
 // Bits 0...7: z/zh, c/ch, s/sh, an/ang, en/eng, in/ing, ian/iang, uan/uang.
 void xq_set_fuzzy(void *session, uint32_t mask);
+void xq_set_learning(void *session, int32_t enabled);
+void xq_finish_learning(void *session, uint64_t token);
+int32_t xq_learn_retained(void *session, uint64_t token, uint32_t start, uint32_t length);
 const char *xq_key(void *session, int32_t key_code, const char *text, uint32_t flags);
 const char *xq_poll(void *session);
 const char *xq_select(void *session, int32_t slot);

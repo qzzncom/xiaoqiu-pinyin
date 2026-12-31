@@ -1,6 +1,6 @@
 [package]
 name = "xiaoqiu"
-version = "0.3.3"
+version = "0.3.4"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "小秋拼音输入法 · 面向 Apple 芯片 Mac 的本地中文输入法"

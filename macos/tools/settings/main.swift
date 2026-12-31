@@ -29,6 +29,7 @@ final class SettingsApp: NSObject, NSApplicationDelegate {
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = appMenu
         appMenu.addItem(withTitle: "关于小秋拼音输入法…", action: #selector(showCredits), keyEquivalent: "").target = self
         appMenu.addItem(withTitle: "词库管理…", action: #selector(showLexicon), keyEquivalent: "l").target = self
+        appMenu.addItem(withTitle: "智能选词学习…", action: #selector(showLearning), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: manager ? "退出小秋词库管理" : "退出小秋拼音设置", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "编辑")
@@ -38,7 +39,8 @@ final class SettingsApp: NSObject, NSApplicationDelegate {
         edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         NSApp.mainMenu = bar
-        if manager { openLexiconManager() }
+        if CommandLine.arguments.contains("--learning") { LearningSettings.show() }
+        else if manager { openLexiconManager() }
         else { ReviewSettings.show(contextEnabled: contextEnabled) }
     }
 
@@ -48,6 +50,7 @@ final class SettingsApp: NSObject, NSApplicationDelegate {
 
     @MainActor @objc private func showCredits() { XiaoqiuCredits.shared.show() }
     @MainActor @objc private func showLexicon() { openLexiconManager() }
+    @MainActor @objc private func showLearning() { LearningSettings.show() }
 
     @MainActor func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         LexiconManager.busy ? .terminateCancel : .terminateNow

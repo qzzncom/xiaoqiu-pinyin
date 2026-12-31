@@ -1,11 +1,15 @@
 import AppKit
 
 // Both the input method and the standalone settings app use the IME domain.
+enum InputDefaults {
+    private static let domain = "local.leisheng.inputmethod.Xiaoqiu"
+    static let shared = Bundle.main.bundleIdentifier == domain
+        ? UserDefaults.standard : UserDefaults(suiteName: domain) ?? .standard
+}
+
 // An absent key reads as zero so existing installations retain exact input.
 enum FuzzyPreferences {
-    private static let domain = "local.leisheng.inputmethod.Xiaoqiu"
-    private static let defaults = Bundle.main.bundleIdentifier == domain
-        ? UserDefaults.standard : UserDefaults(suiteName: domain) ?? .standard
+    private static let defaults = InputDefaults.shared
     private static let key = "fuzzyPairs"
 
     static var mask: UInt32 {
@@ -365,25 +369,29 @@ final class ReviewSettings: NSObject, NSWindowDelegate, NSTextFieldDelegate {
         }
         feedback.textColor = .systemRed
         let about = NSButton(title: "关于小秋…", target: nil, action: nil)
-        button(about, #selector(showCredits), left - 6, 557, 102)
+        button(about, #selector(showCredits), left - 6, 557, 88)
         feedback.maximumNumberOfLines = 2
         feedback.lineBreakMode = .byWordWrapping
         let lexicon = NSButton(title: "词库管理…", target: nil, action: nil)
-        button(lexicon, #selector(showLexicon), left + 98, 557, 102)
+        button(lexicon, #selector(showLexicon), left + 88, 557, 88)
         let fuzzy = NSButton(title: "模糊音…", target: nil, action: nil)
-        button(fuzzy, #selector(showFuzzy), left + 202, 557, 92)
+        button(fuzzy, #selector(showFuzzy), left + 182, 557, 76)
+        let learning = NSButton(title: "智能选词学习…", target: nil, action: nil)
+        button(learning, #selector(showLearning), left + 264, 557, 114)
         place(feedback, left, 516, right - left, 34)
         let cancel = NSButton(title: "取消", target: nil, action: nil)
         cancel.keyEquivalent = "\u{1b}"
-        button(cancel, #selector(close), right - 175, 557, 86)
+        button(cancel, #selector(close), right - 108, 557, 54)
         let save = NSButton(title: "保存", target: nil, action: nil)
         save.keyEquivalent = "\r"
-        button(save, #selector(saveSettings), right - 81, 557, 86)
+        button(save, #selector(saveSettings), right - 48, 557, 54)
     }
 
     @objc private func showLexicon() { openLexiconManager() }
 
     @objc private func showFuzzy() { FuzzySettings.show() }
+
+    @objc private func showLearning() { LearningSettings.show() }
 
     func updateDependency(_ value: Bool) {
         contextEnabled = value

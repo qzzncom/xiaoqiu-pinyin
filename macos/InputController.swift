@@ -4,6 +4,7 @@ import InputMethodKit
 private struct ModelUpdate: Decodable {
     let handled: Bool
     let commit: String
+    let learningToken: UInt64?
     let raw: String
     let preedit: String
     let caret: Int
@@ -26,6 +27,14 @@ final class XiaoqiuInputController: IMKInputController {
     private let decoder = JSONDecoder()
     private var session: UnsafeMutableRawPointer?
     private var review: DocumentReview?
+    private var learningEnabled = true
+    private lazy var learning = SelectionLearning(settle: { [weak self] token in
+        guard let self, let session = self.session, self.syncLearning() else { return }
+        xq_finish_learning(session, token)
+    }) { [weak self] token, start, count in
+        guard let self, let session = self.session, self.syncLearning() else { return }
+        _ = xq_learn_retained(session, token, UInt32(start), UInt32(count))
+    }
     private weak var input: IMKTextInput?
     private var panel: CandidateBar?
     private var lastUpdate: ModelUpdate?
@@ -50,7 +59,20 @@ final class XiaoqiuInputController: IMKInputController {
         if let session { xq_destroy(session) }
     }
 
+    @discardableResult
+    private func syncLearning() -> Bool {
+        let enabled = LearningPreferences.enabled
+        if enabled != learningEnabled {
+            learningEnabled = enabled
+            learning.reset()
+            if let session { xq_set_learning(session, enabled ? 1 : 0) }
+        }
+        return enabled
+    }
+
     override func activateServer(_ sender: Any!) {
+        learning.reset()
+        syncLearning()
         input = sender as? IMKTextInput ?? input
         shiftTime = nil
         currentApp = input?.bundleIdentifier()
@@ -91,6 +113,7 @@ final class XiaoqiuInputController: IMKInputController {
               let client = sender as? IMKTextInput ?? input else { return false }
         let app = client.bundleIdentifier() ?? ""
         if Self.authenticationClients.contains(app) {
+            learning.reset()
             review?.reset()
             _ = xq_reset(session, 0)
             lastUpdate = nil
@@ -99,6 +122,7 @@ final class XiaoqiuInputController: IMKInputController {
             return false
         }
         if let previous = currentApp, previous != app {
+            learning.reset()
             review?.reset()
             _ = xq_reset(session, 0)
             lastUpdate = nil
@@ -120,7 +144,14 @@ final class XiaoqiuInputController: IMKInputController {
         }
         shiftTime = nil
         guard event.type == .keyDown else { return false }
-        if review?.key(event,client:client,composing:lastUpdate != nil)==true {return true}
+        let learns = syncLearning()
+        if review?.key(event,client:client,composing:lastUpdate != nil)==true {
+            learning.reset()
+            return true
+        }
+        if learns && lastUpdate == nil && !isEnglish {
+            learning.key(event, client: client)
+        }
         var flags: UInt32 = 0
         if mods.contains(.shift) { flags |= 1 }
         if mods.contains(.control) { flags |= 2 }
@@ -138,6 +169,8 @@ final class XiaoqiuInputController: IMKInputController {
 
     private func finish(_ commit: Bool) {
         guard let session, !isEditingClient, review?.inserting != true else { return }
+        learning.reset()
+        syncLearning()
         review?.reset()
         shiftTime = nil
         consume(xq_reset(session, commit ? 1 : 0))
@@ -158,6 +191,7 @@ final class XiaoqiuInputController: IMKInputController {
         let result = CandidateBar()
         result.choose = { [weak self] index in
             guard let self, let session = self.session, self.lastUpdate?.items.indices.contains(index) == true else { return }
+            self.syncLearning()
             self.consume(xq_select(session, Int32(index)))
         }
         result.page = { [weak self] forward in
@@ -201,7 +235,14 @@ final class XiaoqiuInputController: IMKInputController {
         defer { isEditingClient = false }
         let replacement = Self.replacement
         if !update.commit.isEmpty {
+            let token = learningEnabled ? update.learningToken : nil
+            let mark = token == nil ? nil : input.markedRange()
             input.insertText(update.commit, replacementRange: replacement)
+            if let token {
+                learning.committed(update.commit, token: token, client: input, markedRange: mark)
+            } else {
+                learning.reset()
+            }
             review?.committed(update.commit,composing:!update.raw.isEmpty)
         }
         guard !update.raw.isEmpty else {
@@ -234,6 +275,8 @@ final class XiaoqiuInputController: IMKInputController {
 
     private func toggleLanguage() {
         guard let session else { return }
+        learning.reset()
+        syncLearning()
         review?.reset()
         consume(xq_key(session, 1000, "", 0))
         guard let input, lastUpdate == nil else { return }
@@ -251,6 +294,11 @@ final class XiaoqiuInputController: IMKInputController {
         let mode = menu.addItem(withTitle: isEnglish ? "切换到中文全拼" : "切换到英文", action: #selector(changeLanguage(_:)), keyEquivalent: "")
         mode.target = self
         menu.addItem(withTitle: "模糊音…", action: #selector(showFuzzy(_:)), keyEquivalent: "").target = self
+        let learn = menu.addItem(withTitle: "智能选词学习", action: #selector(toggleLearning(_:)), keyEquivalent: "")
+        learn.target = self
+        learn.state = syncLearning() ? .on : .off
+        learn.toolTip = "学习主动选词和删字后保留的字词。关闭后暂停记录和排序加权。"
+        menu.addItem(withTitle: "学习记录…", action: #selector(showLearning(_:)), keyEquivalent: "").target = self
         menu.addItem(.separator())
         let correction=menu.addItem(withTitle:"上下文纠错",action:#selector(toggleReview(_:)),keyEquivalent:"")
         correction.target=self
@@ -283,6 +331,15 @@ final class XiaoqiuInputController: IMKInputController {
 
     @objc private func showFuzzy(_ sender: Any?) {
         DispatchQueue.main.async { FuzzySettings.show() }
+    }
+
+    @objc private func toggleLearning(_ sender: Any?) {
+        LearningPreferences.enabled.toggle()
+        syncLearning()
+    }
+
+    @objc private func showLearning(_ sender: Any?) {
+        DispatchQueue.main.async { LearningSettings.show() }
     }
 
     @objc private func toggleReview(_ sender:Any?) {
@@ -346,6 +403,8 @@ final class XiaoqiuInputController: IMKInputController {
             数字 1 至 5 直接选词，Tab 移到下一项，− 和 = 翻页。
             有多行候选时按 ↓ 展开，先按数字选行，再按数字选词。比如 ↓ 5 3 选择第 5 行第 3 个。按空格确认高亮项，也可直接点击。
             展开时 ↑ ↓ 换行，← → 选词，Esc 收起。收起后 ← → 移动拼音光标，Esc 取消输入。回车输入原文，轻按 Shift 切换中英文。
+
+            「智能选词学习」默认开启。例如打出「桦树」再删掉「树」，可提高「桦」在 hua 下的排序。在「学习记录…」中可查看、清除记录。
 
             「上下文纠错」只复核本次连续输入。自动纠正后可按 Esc 撤销，带下划线的建议可按 Tab 采用。可在菜单关闭。
 

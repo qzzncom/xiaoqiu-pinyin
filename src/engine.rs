@@ -65,6 +65,19 @@ impl Runtime {
     }
 }
 
+// A single short-lived commit, matched by the host against the exact text
+// still present in the editing client. No document text crosses the FFI.
+struct RecentWord {
+    token: u64,
+    raw: String,
+    text: String,
+    fuzzy: u8,
+    generation: u64,
+    at: Instant,
+    explicit: Option<u8>,
+    deleting: bool,
+}
+
 pub struct Session {
     rt: Arc<Runtime>,
     version: Arc<AtomicU64>,
@@ -77,6 +90,11 @@ pub struct Session {
     history: String,
     prev: Instant,
     d: Decode,
+    learning: bool,
+    generation: u64,
+    token: u64,
+    recent: Option<RecentWord>,
+    hints: Vec<String>,
     pinned: Vec<String>,
     imported: Vec<String>,
     pred: Vec<(String, f32)>,
@@ -109,6 +127,11 @@ impl Session {
             history: String::new(),
             prev: Instant::now(),
             d: Decode::default(),
+            learning: true,
+            generation: 0,
+            token: 0,
+            recent: None,
+            hints: vec![],
             pinned: vec![],
             imported: vec![],
             pred: vec![],
@@ -129,6 +152,86 @@ impl Session {
             self.fuzzy = mask as u8;
         }
     }
+    pub fn set_learning(&mut self, enabled: bool) {
+        if self.learning != enabled {
+            self.learning = enabled;
+            self.recent = None;
+        }
+    }
+
+    // A manually selected word might itself be used only to extract a
+    // character. Don't promote the source word when it was immediately edited.
+    fn settle_choice(&mut self) {
+        if let Some(word) = self.recent.take() {
+            if let Some(bits) = word.explicit.filter(|_| !word.deleting && self.learning) {
+                self.rt.personal.lock().unwrap().choose(
+                    &word.raw,
+                    &word.text,
+                    bits,
+                    word.generation,
+                    false,
+                );
+            }
+        }
+    }
+
+    pub fn finish_learning(&mut self, token: u64) {
+        if self.recent.as_ref().is_some_and(|word| word.token == token) {
+            self.settle_choice();
+        }
+    }
+
+    pub fn learn_retained(&mut self, token: u64, start: usize, len: usize) -> bool {
+        if !self.learning || !self.recent.as_ref().is_some_and(|w| w.token == token) {
+            return false;
+        }
+        let word = self.recent.take().unwrap();
+        let count = word.text.chars().count();
+        if !word.deleting
+            || word.at.elapsed() > Duration::from_secs(7)
+            || len == 0
+            || len >= count
+            || (start != 0 && start != count - len)
+        {
+            return false;
+        }
+        // The primary split can be wrong (e.g. xi'an vs xian). Match the
+        // exact committed word in its original lattice before slicing.
+        let paths = self.rt.dict.split_fuzzy(&word.raw, word.fuzzy);
+        let view = self.rt.dict.view();
+        let Some((units, required)) =
+            paths
+                .iter()
+                .filter(|p| p.units.len() == count)
+                .find_map(|p| {
+                    view.lookup(&p.units, 100)
+                        .into_iter()
+                        .find(|w| w.text == word.text)
+                        .map(|w| (&p.units, w.required))
+                })
+        else {
+            return false;
+        };
+        let kept = word.text.chars().skip(start).take(len).collect::<String>();
+        let slice = &units[start..start + len];
+        // Preserve any explicitly typed syllable separator inside the result.
+        let key = &word.raw[slice[0].end - slice[0].py.len()..slice[len - 1].end];
+        let bits = if required == 0 {
+            0
+        } else {
+            view.lookup(slice, 256)
+                .into_iter()
+                .find(|w| w.text == kept && w.required & required == w.required)
+                .map_or(required, |w| w.required)
+        };
+        drop(view);
+        self.rt
+            .personal
+            .lock()
+            .unwrap()
+            .choose(key, &kept, bits, word.generation, true)
+    }
+
     fn cancel(&self) {
         self.version.fetch_add(1, AcqRel);
     }
@@ -143,15 +246,20 @@ impl Session {
         if self.raw.is_empty() {
             self.d = Decode::default();
             self.pinned.clear();
+            self.hints.clear();
             self.imported.clear();
             return;
         }
-        (self.pinned, self.imported) =
-            self.rt
-                .personal
-                .lock()
-                .unwrap()
-                .get(&self.raw, new, &self.rt.dict, self.fuzzy);
+        {
+            let mut personal = self.rt.personal.lock().unwrap();
+            let matches = personal.get(&self.raw, new, &self.rt.dict, self.fuzzy, self.learning);
+            if new {
+                self.generation = personal.generation();
+            }
+            self.pinned = matches.pinned;
+            self.imported = matches.extra;
+            self.hints = matches.hints;
+        }
         self.d = decode_fuzzy(&self.rt.dict, &self.raw, self.fuzzy);
         self.merge();
         let n = self.d.units.len();
@@ -308,6 +416,24 @@ impl Session {
                 put(c.clone())
             }
         }
+        // One observation can surface a missing word without replacing the
+        // default winner, manual priorities, or a more recent explicit choice.
+        let after = self.pinned.len().max(1);
+        for hint in self.hints.iter().rev() {
+            if let Some(pos) = all
+                .iter()
+                .position(|c| &c.text == hint && c.end == self.raw.len())
+            {
+                if pos < after {
+                    continue;
+                }
+                all.remove(pos);
+            }
+            all.insert(
+                after.min(all.len()),
+                Choice::new(hint.clone(), self.raw.len(), 0.),
+            );
+        }
         self.menu = all;
         self.focus = self.focus.min(self.menu.len().saturating_sub(1));
     }
@@ -383,7 +509,7 @@ impl Session {
         let Some(c) = self.menu.get(index).cloned() else {
             return self.output(true, "");
         };
-        if explicit && (index != 0 || c.end < self.raw.len()) {
+        let explicit = if self.learning && explicit && (index != 0 || c.end < self.raw.len()) {
             // Neural reranking may have replaced a dictionary Choice. Recover
             // its reading before learning, so disabling a pair disables its
             // learned shortcuts too. Unknown model paths stay in this mode.
@@ -397,17 +523,46 @@ impl Session {
                     .find(|w| w.text == c.text && w.end == c.end)
                     .map_or(self.fuzzy, |w| w.required)
             };
-            self.rt
-                .personal
-                .lock()
-                .unwrap()
-                .choose(&self.raw[..c.end], &c.text, required);
+            Some(required)
+        } else {
+            None
+        };
+        let watch = self.learning
+            && c.end == self.raw.len()
+            && (2..=3).contains(&c.text.chars().count())
+            && c.text.chars().all(
+                |ch| matches!(ch as u32, 0x3400..=0x4dbf | 0x4e00..=0x9fff | 0x20000..=0x323af),
+            );
+        if watch {
+            self.token = self.token.wrapping_add(1);
+            self.recent = Some(RecentWord {
+                token: self.token,
+                raw: self.raw.clone(),
+                text: c.text.clone(),
+                fuzzy: self.fuzzy,
+                generation: self.generation,
+                at: Instant::now(),
+                explicit,
+                deleting: false,
+            });
+        } else if let Some(required) = explicit {
+            self.rt.personal.lock().unwrap().choose(
+                &self.raw[..c.end],
+                &c.text,
+                required,
+                self.generation,
+                false,
+            );
         }
         self.remember(&c.text);
         self.raw = self.raw[c.end..].trim_start_matches('\'').to_owned();
         self.cursor = self.raw.len();
         self.update(false);
-        self.output(true, &c.text)
+        let mut result = self.output(true, &c.text);
+        if watch {
+            result["learningToken"] = json!(self.token);
+        }
+        result
     }
     pub fn select(&mut self, slot: usize) -> Value {
         self.review.cancel();
@@ -494,6 +649,7 @@ impl Session {
         self.output(true, "")
     }
     pub fn reset(&mut self, commit: bool) -> Value {
+        self.settle_choice();
         self.review.clear();
         let text = if commit {
             self.finish()
@@ -512,6 +668,7 @@ impl Session {
         }
         let result = self.review.operation(op, &self.rt.gpu, &self.rt.semantic)?;
         if matches!(op, 4 | 5) {
+            self.recent = None;
             self.history.clear();
             let t = self.review.text().to_owned();
             self.remember(&t);
@@ -522,6 +679,16 @@ impl Session {
         Some(result)
     }
     pub fn key(&mut self, code: i32, text: &str, flags: u32) -> Value {
+        if let Some(word) = self.recent.as_mut() {
+            if matches!(code, 51 | 117 | 123 | 124)
+                && flags & !1 == 0
+                && word.at.elapsed() < Duration::from_secs(5)
+            {
+                word.deleting |= matches!(code, 51 | 117);
+            } else {
+                self.settle_choice();
+            }
+        }
         if self.prev.elapsed() > Duration::from_secs(100) {
             self.review.clear()
         }

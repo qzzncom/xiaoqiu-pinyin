@@ -9,7 +9,7 @@
 - 首次构建联网下载 Cargo 依赖、万象词库、Nova 模型及固定版本的转换工具。仓库不包含模型二进制、转换缓存、个人词库或本机工具链。资源校验失败时请先检查下载文件，勿跳过校验。
 
 ```bash
-git clone --branch v0.3.3 https://github.com/qzzncom/xiaoqiu-pinyin.git
+git clone https://github.com/qzzncom/xiaoqiu-pinyin.git
 cd xiaoqiu-pinyin
 python3.12 -m venv .venv
 .venv/bin/python -m pip install torch coremltools numpy
@@ -41,11 +41,11 @@ dist/xiaoqiu-source select
 在已构建的仓库根目录运行。每次测试请选择新的日志名。
 
 ```bash
-tools/perf/build.sh v033
-tools/perf/run.sh v033 release033 2 35 full 1000 app
+tools/perf/build.sh v034
+tools/perf/run.sh v034 release034 2 35 full 1000 app
 scripts/release.sh
 ```
 
-[基准工具说明](../tools/perf/README.md) · [v0.3.3 测量摘要](measurements/typing-0.3.3.txt)。基准复制源码并在隔离目录编译，用同一套 Rust 处理逻辑统计同步响应和后台评分耗时。它不统计屏幕绘制时间。
+[基准工具说明](../tools/perf/README.md) · [v0.3.4 测量摘要](measurements/typing-0.3.4.txt)。基准复制源码并在隔离目录编译，用同一套 Rust 处理逻辑统计同步响应和后台评分耗时。它不统计屏幕绘制时间。
 
 打包脚本验证应用版本、架构、签名和署名文件，生成 `dist/` 中的只读 DMG 和同名 SHA-256 文件。脚本不执行安装，也不进行 Developer ID 签名或 Apple 公证。再次发布前请核实 [第三方声明](../THIRD_PARTY_NOTICES.md) 与所用 Rust 版本和 Cargo.lock 一致。
