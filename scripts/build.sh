@@ -26,13 +26,15 @@ cp .cache/resources/dict.bin "$RES/"
 FLAGS=(-swift-version 5 -target arm64-apple-macosx15.0 -O)
 host=()
 for src in macos/*.swift; do
-    [[ "$src" == macos/LexiconManager.swift ]] || host+=("$src")
+    [[ "$src" == macos/LexiconManager.swift || "$src" == macos/WritingSettings.swift ]] || host+=("$src")
 done
 xcrun swiftc "${FLAGS[@]}" -Xlinker -S -module-name Xiaoqiu -import-objc-header macos/Xiaoqiu.h "${host[@]}" "$CARGO_TARGET_DIR/release/libxiaoqiu.a" -framework Accelerate -framework Foundation -framework CoreML -framework AppKit -framework InputMethodKit -lc++ -lobjc -o "$APP/MacOS/Xiaoqiu"
 xcrun swiftc "${FLAGS[@]}" macos/tools/InputSource.swift -o dist/xiaoqiu-source
 xcrun swiftc "${FLAGS[@]}" macos/tools/IMKSmoke.swift -o .cache/IMKSmoke
 plutil -lint "$APP/Info.plist"
 scripts/settings.sh "$APP/Helpers"
+scripts/personalize.sh
+ditto "dist/小秋写作训练.app" "$APP/Helpers/小秋写作训练.app"
 codesign --force --sign - --identifier local.leisheng.inputmethod.Xiaoqiu "$AP"
 codesign --verify --deep --strict --verbose=2 "$AP"
 "$APP/MacOS/Xiaoqiu" --check-host

@@ -299,6 +299,7 @@ final class XiaoqiuInputController: IMKInputController {
         learn.state = syncLearning() ? .on : .off
         learn.toolTip = "学习主动选词和删字后保留的字词。关闭后暂停记录和排序加权。"
         menu.addItem(withTitle: "学习记录…", action: #selector(showLearning(_:)), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "个人写作模型…", action: #selector(showWriting(_:)), keyEquivalent: "").target = self
         menu.addItem(.separator())
         let correction=menu.addItem(withTitle:"上下文纠错",action:#selector(toggleReview(_:)),keyEquivalent:"")
         correction.target=self
@@ -313,7 +314,7 @@ final class XiaoqiuInputController: IMKInputController {
         clef.state = (try? ClefPreferences.read().enabled) == true ? .on : .off
         clef.isEnabled = correction.state == .on || clef.state == .on
         clef.toolTip = "需开启「上下文纠错」。复核时只连接本机的 Clef 2 服务。"
-        menu.addItem(withTitle: "纠错模型设置…", action: #selector(showReviewSettings(_:)), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "输入法设置…", action: #selector(showReviewSettings(_:)), keyEquivalent: "").target = self
         menu.addItem(withTitle: "词库管理…", action: #selector(showLexicon(_:)), keyEquivalent: "").target = self
         menu.addItem(.separator())
         if let status = xq_status() {
@@ -384,6 +385,7 @@ final class XiaoqiuInputController: IMKInputController {
         DispatchQueue.main.async { ReviewSettings.show(contextEnabled: contextEnabled) }
     }
 
+    @MainActor @objc private func showWriting(_ sender: Any?) { openWritingSettings() }
     @MainActor @objc private func showLexicon(_ sender: Any?) { openLexiconManager() }
     @objc private func changeLanguage(_ sender: Any?) { toggleLanguage() }
 
@@ -404,11 +406,13 @@ final class XiaoqiuInputController: IMKInputController {
             有多行候选时按 ↓ 展开，先按数字选行，再按数字选词。比如 ↓ 5 3 选择第 5 行第 3 个。按空格确认高亮项，也可直接点击。
             展开时 ↑ ↓ 换行，← → 选词，Esc 收起。收起后 ← → 移动拼音光标，Esc 取消输入。回车输入原文，轻按 Shift 切换中英文。
 
+            在「个人写作模型…」中点「一键训练…」，选自己的定稿。训练后可对比候选、启用、关闭或删除模型。
+
             「智能选词学习」默认开启。例如打出「桦树」再删掉「树」，可提高「桦」在 hua 下的排序。在「学习记录…」中可查看、清除记录。
 
             「上下文纠错」只复核本次连续输入。自动纠正后可按 Esc 撤销，带下划线的建议可按 Tab 采用。可在菜单关闭。
 
-            Qwen3-Reranker 和 Clef 2 默认关闭，可在「纠错模型设置…」中单独启用。关闭两者仍保留快速纠错。模型来源与许可可在「关于小秋拼音输入法…」查看。
+            Qwen3-Reranker 和 Clef 2 默认关闭，可在「输入法设置…」中单独启用。关闭两者仍保留快速纠错。模型来源与许可可在「关于小秋拼音输入法…」查看。
 
             在「词库管理…」中导入搜狗个人词库或细胞词库，编辑和导出个人词库，或单独启停专业词库。更改从下一次输入开始生效。
             候选计算与选词记录都保留在本机。

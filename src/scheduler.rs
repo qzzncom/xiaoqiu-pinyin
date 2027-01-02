@@ -4,6 +4,7 @@ use crate::{
     decoder::{glossary_scores, Beam, Choice},
     dictionary::{Dictionary, Unit},
     model::Scorer,
+    writing::{CompositionModel, WritingModels},
 };
 use std::{
     path::Path,
@@ -17,6 +18,7 @@ use std::{
 };
 
 pub struct Job {
+    pub writing: CompositionModel,
     pub version: u64,
     pub active: Arc<AtomicU64>,
     pub ctx: String,
@@ -67,7 +69,12 @@ impl Worker {
             _ => "不可用",
         }
     }
-    pub fn start(gpu: bool, models: &Path, dict: Arc<Dictionary>) -> Self {
+    pub(crate) fn start(
+        gpu: bool,
+        models: &Path,
+        dict: Arc<Dictionary>,
+        writing: Arc<WritingModels>,
+    ) -> Self {
         let models = models.to_owned();
         let (tx, rx) = channel::<Work>();
         let worker = Self {
@@ -122,6 +129,18 @@ impl Worker {
                     if job.stale() {
                         continue;
                     }
+                    let head = match &job {
+                        Work::Predict(p) => p.writing.get_or_init(|| writing.current()).clone(),
+                        Work::Review(_) => writing.current(),
+                    };
+                    if model.set_head(head) {
+                        // Beam history also contains scores from the previous
+                        // model, even for completely identical input.
+                        beam = Beam::default();
+                    }
+                    if job.stale() {
+                        continue;
+                    }
                     let job = match job {
                         Work::Predict(p) => p,
                         Work::Review(job) => {
@@ -132,7 +151,7 @@ impl Worker {
                     let result = if gpu {
                         // Separate queue for whole-sentence rescoring. One request
                         // per version. Never block the fast beam on a GPU result.
-                        glossary_scores(model, &job.ctx, &job.pool)
+                        glossary_scores(model, &job.ctx, &job.pool, &job.units)
                     } else {
                         beam.predict(model, &dict, &job.ctx, &job.units, || job.stale())
                     };

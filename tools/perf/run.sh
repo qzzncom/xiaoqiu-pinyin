@@ -25,6 +25,9 @@ printf '%s\n' "$cache" > "$log/MallocLargeCache"
 if [ -n "${XIAOQIU_BENCH_INDEX:-}" ]; then
     shasum -a 256 < "$XIAOQIU_BENCH_INDEX" > "$log/index.sha256"
 fi
+if [ -n "${XIAOQIU_BENCH_HEAD:-}" ]; then
+    shasum -a 256 < "$XIAOQIU_BENCH_HEAD" > "$log/head.sha256"
+fi
 cp "$out/bin/$name.sha256" "$log/source.sha256"
 (cd "$app/Resources"; find model -type f -print | LC_ALL=C sort | while IFS= read -r f; do
     shasum -a 256 "$f"

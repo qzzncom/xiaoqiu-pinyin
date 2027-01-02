@@ -168,9 +168,10 @@ pub fn glossary_scores(
     model: &mut Scorer,
     ctx: &str,
     pool: &[Choice],
+    units: &[Unit],
 ) -> Result<Vec<(String, f32)>, String> {
     let texts = pool.iter().map(|c| c.text.clone()).collect::<Vec<_>>();
-    let scores = model.score(ctx, &texts)?;
+    let scores = model.score_spelling(ctx, &texts, |i| units.get(i).is_some_and(|u| u.short))?;
     Ok(texts.into_iter().zip(scores).collect())
 }
 
@@ -219,7 +220,7 @@ impl Beam {
             }
             let chars = options.iter().map(|x| x.0).collect::<Vec<_>>();
             let prefix = paths.iter().map(|x| x.0.clone()).collect::<Vec<_>>();
-            let logits = model.next(ctx, &prefix, &chars)?;
+            let logits = model.next_spelling(ctx, &prefix, &chars, u.short)?;
             let mut stack = Vec::with_capacity(options.len() * paths.len());
             for (i, row) in logits.iter().enumerate() {
                 for (j, &score) in row.iter().enumerate() {

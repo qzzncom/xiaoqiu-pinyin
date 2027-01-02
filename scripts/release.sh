@@ -48,16 +48,18 @@ for script in "$root"/*.command "$payload/scripts/"*.sh; do
 done
 sed "s/@VERSION@/$version/g" scripts/release/使用说明.txt > "$root/使用说明.txt"
 
-# Check the copies actually going onto the image, including both lexicon helpers.
+# Check the actual payload, including all embedded management tools.
 app="$payload/$ime"
 prefs="$root/小秋拼音设置.app"
 helper="$app/Contents/Helpers/小秋词库管理.app"
-for bundle in "$app" "$prefs" "$helper" "$payload/dist/xiaoqiu-source"; do
+writing="$app/Contents/Helpers/小秋写作训练.app"
+for bundle in "$app" "$prefs" "$helper" "$writing" "$payload/dist/xiaoqiu-source"; do
     codesign --verify --strict --deep "$bundle"
 done
 for executable in "$app/Contents/MacOS/Xiaoqiu" "$payload/dist/xiaoqiu-source" \
-                  "$prefs/Contents/"{MacOS/XiaoqiuSettings,Helpers/lexicon} \
-                  "$helper/Contents/"{MacOS/XiaoqiuSettings,Helpers/lexicon}; do
+                  "$writing/Contents/"{MacOS/XiaoqiuPersonalize,Helpers/personalize} \
+                  "$prefs/Contents/"{MacOS/XiaoqiuSettings,Helpers/lexicon,Helpers/personalize} \
+                  "$helper/Contents/"{MacOS/XiaoqiuSettings,Helpers/lexicon,Helpers/personalize}; do
     [[ -x "$executable" ]] && xcrun lipo -verify_arch arm64 "$executable" || fail "缺少 arm64 可执行文件 $executable"
     if LC_ALL=C grep -aEq '/Users/|/Volumes/|/var/folders/|/private/tmp/' "$executable"; then
         fail "检测到本机路径，请检查构建选项再发布。"

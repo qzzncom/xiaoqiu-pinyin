@@ -10,16 +10,18 @@ use std::{
     thread::sleep,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use xiaoqiu::model;
+use xiaoqiu::{head, model};
+#[path = "../../src/writing.rs"]
+mod writing;
 // Compile the engine and its crate-private reading metadata together.
+#[path = "../../src/clef.rs"]
+mod clef;
 #[path = "../../src/decoder.rs"]
 mod decoder;
 #[path = "../../src/dictionary.rs"]
 mod dictionary;
 #[path = "../../src/fuzzy.rs"]
 mod fuzzy;
-#[path = "../../src/clef.rs"]
-mod clef;
 #[path = "../../src/personal.rs"]
 mod personal;
 #[path = "../../src/review.rs"]
@@ -30,7 +32,7 @@ mod worker;
 // Count dispatches on the typing thread. Worker completion counters alone
 // can include a previous version finishing while the next key is in flight.
 mod scheduler {
-    use super::{dictionary::Dictionary, worker};
+    use super::{dictionary::Dictionary, worker, writing::WritingModels};
     use std::{
         ops::Deref,
         path::Path,
@@ -46,9 +48,14 @@ mod scheduler {
         sent: AtomicU64,
     }
     impl Worker {
-        pub fn start(gpu: bool, models: &Path, dict: Arc<Dictionary>) -> Self {
+        pub(crate) fn start(
+            gpu: bool,
+            models: &Path,
+            dict: Arc<Dictionary>,
+            writing: Arc<WritingModels>,
+        ) -> Self {
             Self {
-                inner: worker::Worker::start(gpu, models, dict),
+                inner: worker::Worker::start(gpu, models, dict, writing),
                 sent: AtomicU64::new(0),
             }
         }
@@ -255,6 +262,16 @@ fn main() {
         profile.read_dir().unwrap().next().is_none(),
         "need an empty profile"
     );
+    if let Some(file) = std::env::var_os("XIAOQIU_BENCH_HEAD") {
+        let dir = profile.join("Training");
+        let name = "c6904e09-5875-4ab1-9411-3a7f06b29953.xqhead";
+        std::fs::create_dir(&dir).unwrap();
+        head::Head::load(Path::new(&file))
+            .expect("invalid benchmark model")
+            .save(&dir.join(name))
+            .unwrap();
+        std::fs::write(dir.join(writing::SELECTOR), name).unwrap();
+    }
     if let Some(index) = std::env::var_os("XIAOQIU_BENCH_INDEX") {
         std::fs::write(profile.join("phrases.tsv"), "").unwrap();
         std::fs::copy(index, profile.join("lexicon.bin")).expect("copy benchmark index");

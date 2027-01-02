@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-cargo build --locked --release --bin lexicon
+cargo build --locked --release --bin lexicon --bin personalize
 mkdir -p .cache dist
 stage=$(mktemp -d .cache/settings.XXXXXX)
 app="$stage/小秋拼音设置.app"
@@ -9,13 +9,15 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 mkdir -p "$app/Contents/Helpers"
 cp "$CARGO_TARGET_DIR/release/lexicon" "$app/Contents/Helpers/"
 codesign --force --sign - --identifier local.leisheng.XiaoqiuLexiconTool "$app/Contents/Helpers/lexicon"
+cp "$CARGO_TARGET_DIR/release/personalize" "$app/Contents/Helpers/"
+codesign --force --sign - --identifier local.leisheng.XiaoqiuPersonalizeTool "$app/Contents/Helpers/personalize"
 cp macos/Resources/Xiaoqiu.icns "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Resources/model"
 cp assets/model/NOTICE.txt assets/model/LICENSE-GPL3.txt "$app/Contents/Resources/model/"
 cp assets/lexicon/NOTICE.txt "$app/Contents/Resources/Lexicon-NOTICE.txt"
 xcrun swiftc -swift-version 5 -target arm64-apple-macosx15.0 -O -module-name XiaoqiuSettings \
     macos/Credits.swift macos/ReviewSettings.swift macos/LearningHistory.swift macos/LearningSettings.swift \
-    macos/LexiconManager.swift macos/tools/settings/main.swift -o "$app/Contents/MacOS/XiaoqiuSettings"
+    macos/LexiconManager.swift macos/WritingSettings.swift macos/tools/settings/main.swift -o "$app/Contents/MacOS/XiaoqiuSettings"
 version=$(plutil -extract CFBundleShortVersionString raw -o - macos/Info.plist)
 build=$(plutil -extract CFBundleVersion raw -o - macos/Info.plist)
 cat > "$app/Contents/Info.plist" <<PLIST

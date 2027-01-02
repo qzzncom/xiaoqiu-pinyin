@@ -4,6 +4,7 @@ use crate::{
     personal::Personal,
     review::{Review, Semantic, Source},
     scheduler::{Job, Prediction, Worker},
+    writing::{CompositionModel, WritingModels},
 };
 use serde_json::{json, Value};
 use std::{
@@ -18,6 +19,7 @@ use std::{
 };
 const COLUMNS: usize = 5;
 const GRID_SIZE: usize = COLUMNS * 5;
+pub const HISTORY_CHARS: usize = 20;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CandidateMode {
@@ -47,9 +49,10 @@ impl Runtime {
     pub fn new(root: &Path, user: &Path) -> Result<Arc<Self>, String> {
         let dict = Arc::new(Dictionary::load(&root.join("dict.bin")).map_err(|e| e.to_string())?);
         let models = root.join("model");
+        let writing = Arc::new(WritingModels::new(user));
         Ok(Arc::new(Self {
-            ane: Worker::start(false, &models, dict.clone()),
-            gpu: Worker::start(true, &models, dict.clone()),
+            ane: Worker::start(false, &models, dict.clone(), writing.clone()),
+            gpu: Worker::start(true, &models, dict.clone(), writing),
             dict,
             semantic: Semantic::start(root, user),
             personal: Mutex::new(Personal::new(user)),
@@ -81,6 +84,7 @@ struct RecentWord {
 pub struct Session {
     rt: Arc<Runtime>,
     version: Arc<AtomicU64>,
+    writing: Option<CompositionModel>,
     tx: Sender<Prediction>,
     rx: Receiver<Prediction>,
     raw: String,
@@ -118,6 +122,7 @@ impl Session {
         Self {
             rt,
             version: Arc::new(AtomicU64::new(0)),
+            writing: None,
             tx,
             rx,
             raw: String::new(),
@@ -244,6 +249,7 @@ impl Session {
         self.rescored.clear();
         self.menu.clear();
         if self.raw.is_empty() {
+            self.writing = None;
             self.d = Decode::default();
             self.pinned.clear();
             self.hints.clear();
@@ -254,6 +260,7 @@ impl Session {
             let mut personal = self.rt.personal.lock().unwrap();
             let matches = personal.get(&self.raw, new, &self.rt.dict, self.fuzzy, self.learning);
             if new {
+                self.writing = None;
                 self.generation = personal.generation();
             }
             self.pinned = matches.pinned;
@@ -268,6 +275,7 @@ impl Session {
         }
         let abbreviated = self.d.units.iter().filter(|u| u.short).count();
         let job = Arc::new(Job {
+            writing: self.writing.get_or_insert_with(Default::default).clone(),
             version: self.version.load(Acquire),
             active: self.version.clone(),
             ctx: self.history.clone(),
@@ -474,7 +482,7 @@ impl Session {
             .chars()
             .chain(t.chars())
             .rev()
-            .take(20)
+            .take(HISTORY_CHARS)
             .collect();
         v.reverse();
         self.history = v.into_iter().collect();

@@ -6,7 +6,19 @@ let xiaoqiuDataDirectory = FileManager.default.homeDirectoryForCurrentUser
 
 @MainActor
 func openLexiconManager() {
-    let app = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/小秋词库管理.app")
+    openSettingsHelper("小秋词库管理.app")
+}
+
+@MainActor
+func openWritingSettings() {
+    openSettingsHelper("小秋写作训练.app")
+}
+
+// A separate process can accept Chinese text from the IME while exploring
+// writing models. File pickers and training never run on the IMK thread.
+@MainActor
+private func openSettingsHelper(_ name: String) {
+    let app = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers").appendingPathComponent(name)
     NSWorkspace.shared.openApplication(at: app, configuration: .init()) { _, error in
         if let error {
             DispatchQueue.main.async { NSAlert(error: error).runModal() }

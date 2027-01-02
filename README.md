@@ -8,11 +8,28 @@
 <p align="center">仅支持 Apple 芯片 Mac · macOS 15 及以上 · Rust · GPL-3.0</p>
 <p align="center">
   <a href="https://github.com/qzzncom/xiaoqiu-pinyin/releases/latest"><strong>下载 Mac 版</strong></a> ·
+  <a href="docs/PERSONALIZE.md">个人模型训练</a> ·
   <a href="docs/GUIDE.md">使用指南</a> ·
   <a href="docs/PRIVACY.md">本地数据与隐私</a> ·
   <a href="docs/QWEN3.md">选装 Qwen3</a> ·
   <a href="https://qzzn.com/tools/ime">开发者网站</a>
 </p>
+
+## 用自己的文章训练小秋
+
+**v0.4.0 新增个人写作模型。** 选几篇自己写的定稿，让小秋根据上文学习你常用哪个同音字。训练和输入都在 Mac 本机完成，不上传文稿，也无需另装大模型。
+
+1. 在输入法菜单打开「个人写作模型…」，点「一键训练…」，选择 TXT、Markdown 或 DOCX 文件。读取 DOCX 需要本机 Python 3。
+2. 小秋会留出部分内容做验证。看首选有多少处变好、多少处变差，再用自己的上文和拼音对比两组候选。
+3. **默认关闭。** 点「启用所选」后，从下一串拼音生效。可保留多份模型，随时切换、关闭或删除。个人词库和智能选词学习各自独立。
+
+<img src="docs/writing-model.png" width="684" alt="小秋设置实测。上文为用单引号分隔，输入 yin 后，音从第二位升到第一位。">
+
+上图的试字内容来自小秋的[公开使用指南](https://github.com/qzzncom/xiaoqiu-pinyin/blob/v0.3.4/docs/GUIDE.md#开始输入)。在设置里填入「用单引号分隔」和 `yin`，首选由「引」变为原文中的「音」。这次用其他四份项目文档训练，在留出的指南上，同音字首选有 56 处由错变对，22 处由对变错。个人模型也可能让部分简拼变差，建议先试再启用。
+
+[查看训练步骤、公开材料和完整实测](docs/PERSONALIZE.md)
+
+## 简拼与上下文纠错
 
 **输入 `wjtbxqsx`，就能打出「我今天不想去上学」。** 小秋支持全拼、简拼和混输。遇到同音词，可以接着写下一句，让输入法根据后文再判断一次。
 
@@ -42,7 +59,7 @@
 
 **仅提供 Apple 芯片的 arm64 版本。** 需要 macOS 15 或更高版本，不支持 Intel Mac、Windows、Linux 或 iOS。
 
-1. 在 [GitHub Releases](https://github.com/qzzncom/xiaoqiu-pinyin/releases/latest) 下载 `.dmg` 和同名 `.dmg.sha256`。在下载目录运行 `shasum -a 256 -c Xiaoqiu-Pinyin-0.3.4-arm64.dmg.sha256`，请将命令中的版本号改为实际下载的版本。
+1. 在 [GitHub Releases](https://github.com/qzzncom/xiaoqiu-pinyin/releases/latest) 下载 `.dmg` 和同名 `.dmg.sha256`。在下载目录运行 `shasum -a 256 -c Xiaoqiu-Pinyin-0.4.0-arm64.dmg.sha256`，请将命令中的版本号改为实际下载的版本。
 2. 切换到其他输入法，打开磁盘映像，双击 **安装小秋拼音.command**。安装到当前用户目录，无需管理员权限，也无需安装 Rust 或 Python。
 3. 从菜单栏选择「小秋拼音输入法」。如果列表尚未刷新，请退出登录后重新登录。打开「文本编辑」，输入 `nihao` 后按空格。
 
@@ -50,14 +67,17 @@
 
 ## 速度实测
 
-在 Apple M5 Ultra、macOS 27.2.1 上，使用 v0.3.4 默认词典和内置模型，预热后以 35 毫秒键距输入 25 组语料，每组重复两次。关闭两个可选复核模型。
+在 Apple M5 Ultra、macOS 27.2.1 上，用 v0.4.0 引擎和默认词典复测。每次预热后以 35 毫秒键距输入 25 组通用语料，重复两轮，共 642 键。两次测试均关闭 Qwen3 和 Clef。
 
-| 测量项目 | 中位数 | 95 分位 |
+| 测量项目 | [默认设置](docs/measurements/typing-0.4.0.txt) | [启用公开文档训练的模型](docs/measurements/typing-writing-0.4.0.txt) |
 | --- | ---: | ---: |
-| 单次按键的同步处理，642 键 | **0.202 ms** | 0.876 ms |
-| 末键到候选排序稳定，50 次 | **33.6 ms** | 92.5 ms |
+| 按键同步处理耗时，中位数 / 95 分位 | 0.189 / 0.772 ms | 0.179 / 0.833 ms |
+| 末键到候选稳定，中位数 / 95 分位 | 6.8 / 12.9 ms | 7.2 / 13.6 ms |
+| 打字阶段物理内存峰值 | 328.4 MiB | 323.0 MiB |
+| 含冷启动的峰值 | 566.0 MiB | 538.2 MiB |
+| 首选命中 / 前五命中 | 50 次 / 50 次 | 46 次 / 48 次 |
 
-本次引擎测试的打字阶段物理内存峰值约 325 MiB，含冷启动的峰值约 548 MiB。第一次查词和后台排序分开计时。数据来自 Rust 引擎，不含宿主应用绘制和首次加载。不同芯片、系统负载和输入内容都会影响结果。[原始摘要](docs/measurements/typing-0.3.4.txt) · [复测方法](tools/perf/README.md) · [安装版内存测试及冷启动峰值](docs/measurements/lexicon/README.md)
+启用后，两组简拼在两轮中都未命中首选。结果只反映这组用例，不代表日常输入准确率。耗时和内存只统计引擎，不含界面绘制或训练进程。不同硬件、负载和语料会影响结果。[复测方法](docs/BUILD.md#测量与打包) · [安装版内存测试](docs/measurements/lexicon/README.md)
 
 ## 技术与依赖
 

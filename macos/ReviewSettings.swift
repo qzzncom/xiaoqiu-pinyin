@@ -233,7 +233,7 @@ private final class ClefHealthProbe: NSObject, URLSessionTaskDelegate {
 @MainActor
 final class ReviewSettings: NSObject, NSWindowDelegate, NSTextFieldDelegate {
     private(set) static var current: ReviewSettings?
-    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 548, height: 608),
+    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 548, height: 658),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: true)
     private let qwen = NSSwitch()
     private var savedQwen: QwenPreferences?
@@ -263,7 +263,7 @@ final class ReviewSettings: NSObject, NSWindowDelegate, NSTextFieldDelegate {
 
     private override init() {
         super.init()
-        window.title = "纠错模型设置"
+        window.title = "小秋拼音设置"
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
@@ -310,58 +310,66 @@ final class ReviewSettings: NSObject, NSWindowDelegate, NSTextFieldDelegate {
             place(item, x, y, width, 32)
         }
 
-        place(dependency, left, 15, right - left, 20)
+        let writing = NSTextField(labelWithString: "个人写作模型")
+        writing.font = .systemFont(ofSize: 16, weight: .semibold)
+        place(writing, left, 16, 116, 24)
+        label("用本机文稿学习你的用字习惯。", 150, 18, 232, hint: true)
+        let manage = NSButton(title: "训练与管理…", target: nil, action: nil)
+        button(manage, #selector(showWriting), right - 106, 10, 112)
+        line(50)
+
+        place(dependency, left, 65, right - left, 20)
         let qwenTitle = NSTextField(labelWithString: "启用 Qwen3-Reranker 重排")
         qwenTitle.font = .systemFont(ofSize: 16, weight: .semibold)
-        place(qwenTitle, left, 46, 410, 22)
+        place(qwenTitle, left, 96, 410, 22)
         qwen.setAccessibilityLabel(qwenTitle.stringValue)
         qwen.target = self
         qwen.action = #selector(refreshDependency)
-        place(qwen, right - 40, 46, 40, 24)
-        label("停顿后用本机 0.6B 模型复核疑难句。短时增加约 0.9 GB 内存，完成后释放。", left, 73, 500, hint: true)
-        line(106)
+        place(qwen, right - 40, 96, 40, 24)
+        label("停顿后用本机 0.6B 模型复核疑难句。短时增加约 0.9 GB 内存，完成后释放。", left, 123, 500, hint: true)
+        line(156)
 
         let title = NSTextField(labelWithString: "启用 Clef 2 复核")
         title.font = .systemFont(ofSize: 16, weight: .semibold)
-        place(title, left, 126, 380, 22)
+        place(title, left, 176, 380, 22)
         enabled.setAccessibilityLabel(title.stringValue)
         enabled.target = self
         enabled.action = #selector(refreshDependency)
-        place(enabled, right - 40, 126, 40, 24)
-        label("复用本机服务，可单独开启。关闭后，小秋不会自动请求该服务。", left, 153, 500, hint: true)
-        line(186)
+        place(enabled, right - 40, 176, 40, 24)
+        label("复用本机服务，可单独开启。关闭后，小秋不会自动请求该服务。", left, 203, 500, hint: true)
+        line(236)
 
-        label("复核范围", left, 212, 106)
+        label("复核范围", left, 262, 106)
         scope.addItems(withTitles: ["仅疑难建议", "全部建议和自动纠错"])
         scope.setAccessibilityLabel("复核范围")
-        place(scope, 144, 205, 382, 30)
-        label("最低置信度", left, 254, 106)
+        place(scope, 144, 255, 382, 30)
+        label("最低置信度", left, 304, 106)
         confidence.setAccessibilityLabel("最低置信度")
         confidence.target = self
         confidence.action = #selector(adjustConfidence)
-        place(confidence, 146, 250, 306, 24)
+        place(confidence, 146, 300, 306, 24)
         percentage.alignment = .right
         percentage.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
-        place(percentage, right - 68, 254, 68, 20)
-        line(294)
+        place(percentage, right - 68, 304, 68, 20)
+        line(344)
 
-        label("本机服务", left, 319, 86)
-        label("127.0.0.1", 146, 319, 76)
-        label("端口", 232, 319, 38)
+        label("本机服务", left, 369, 86)
+        label("127.0.0.1", 146, 369, 76)
+        label("端口", 232, 369, 38)
         port.delegate = self
         port.setAccessibilityLabel("本机端口，1024 到 65535")
-        place(port, 272, 315, 94, 24)
-        button(test, #selector(testConnection), right - 104, 310, 110)
-        place(status, left, 352, right - left, 19)
-        label("请求超时", left, 390, 106)
+        place(port, 272, 365, 94, 24)
+        button(test, #selector(testConnection), right - 104, 360, 110)
+        place(status, left, 402, right - left, 19)
+        label("请求超时", left, 440, 106)
         timeout.setAccessibilityLabel("请求超时秒数，1 到 60")
-        place(timeout, 146, 386, 62, 24)
-        label("秒", 216, 390, 38)
-        place(onlyLoaded, 268, 386, 258, 24)
-        label("取消勾选后可按需加载模型，可能占用数十 GB 内存。冷启动建议设为 30 秒。", left, 425, 500, hint: true)
-        label("小秋复用本机已安装的 Clef 2 服务，不会自动下载模型。", left, 451, 500, hint: true)
-        label("开启复核后，会将待复核的输入内容发送到该本机服务。", left, 472, 500, hint: true)
-        line(507)
+        place(timeout, 146, 436, 62, 24)
+        label("秒", 216, 440, 38)
+        place(onlyLoaded, 268, 436, 258, 24)
+        label("取消勾选后可按需加载模型，可能占用数十 GB 内存。冷启动建议设为 30 秒。", left, 475, 500, hint: true)
+        label("小秋复用本机已安装的 Clef 2 服务，不会自动下载模型。", left, 501, 500, hint: true)
+        label("开启复核后，会将待复核的输入内容发送到该本机服务。", left, 522, 500, hint: true)
+        line(557)
 
         for field in [dependency, status, feedback] {
             field.font = .systemFont(ofSize: 12)
@@ -369,23 +377,25 @@ final class ReviewSettings: NSObject, NSWindowDelegate, NSTextFieldDelegate {
         }
         feedback.textColor = .systemRed
         let about = NSButton(title: "关于小秋…", target: nil, action: nil)
-        button(about, #selector(showCredits), left - 6, 557, 88)
+        button(about, #selector(showCredits), left - 6, 607, 88)
         feedback.maximumNumberOfLines = 2
         feedback.lineBreakMode = .byWordWrapping
         let lexicon = NSButton(title: "词库管理…", target: nil, action: nil)
-        button(lexicon, #selector(showLexicon), left + 88, 557, 88)
+        button(lexicon, #selector(showLexicon), left + 88, 607, 88)
         let fuzzy = NSButton(title: "模糊音…", target: nil, action: nil)
-        button(fuzzy, #selector(showFuzzy), left + 182, 557, 76)
+        button(fuzzy, #selector(showFuzzy), left + 182, 607, 76)
         let learning = NSButton(title: "智能选词学习…", target: nil, action: nil)
-        button(learning, #selector(showLearning), left + 264, 557, 114)
-        place(feedback, left, 516, right - left, 34)
+        button(learning, #selector(showLearning), left + 264, 607, 114)
+        place(feedback, left, 566, right - left, 34)
         let cancel = NSButton(title: "取消", target: nil, action: nil)
         cancel.keyEquivalent = "\u{1b}"
-        button(cancel, #selector(close), right - 108, 557, 54)
+        button(cancel, #selector(close), right - 108, 607, 54)
         let save = NSButton(title: "保存", target: nil, action: nil)
         save.keyEquivalent = "\r"
-        button(save, #selector(saveSettings), right - 48, 557, 54)
+        button(save, #selector(saveSettings), right - 48, 607, 54)
     }
+
+    @objc private func showWriting() { openWritingSettings() }
 
     @objc private func showLexicon() { openLexiconManager() }
 

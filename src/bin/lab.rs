@@ -11,7 +11,8 @@ fn main() {
         let x = decode(&d, &raw);
         let t = std::time::Instant::now();
         let scores = b.predict(&mut m, &d, "", &x.units, || false).unwrap();
-        let mut lm = glossary_scores(&mut m, "", &x.full[..x.full.len().min(24)]).unwrap();
+        let mut lm =
+            glossary_scores(&mut m, "", &x.full[..x.full.len().min(24)], &x.units).unwrap();
         lm.sort_by(|a, b| b.1.total_cmp(&a.1));
         println!(
             "{} {:?} {:?}\nCPU {:?}\nBeam {:?}\nLM {:?}",

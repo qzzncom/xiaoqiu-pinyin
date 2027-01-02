@@ -22,6 +22,7 @@ xcuserdata/
 *.log
 *.gguf
 *.safetensors
+*.xqhead
 *.mlpackage/
 *.mlmodelc/
 *.scel

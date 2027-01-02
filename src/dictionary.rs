@@ -185,6 +185,16 @@ impl Dictionary {
     pub fn len(&self) -> usize {
         self.count / 2
     }
+    /// Full syllables represented by the bundled dictionary, without fuzzy matches.
+    pub fn syllables(&self) -> impl Iterator<Item = Unit> + '_ {
+        self.table.iter().map(|py| Unit {
+            py: py.clone(),
+            end: py.len(),
+            short: false,
+            variants: None,
+        })
+    }
+
     pub fn lookup(&self, units: &[Unit], limit: usize) -> Vec<Word<'_>> {
         // All supported changes preserve the first letter. For a span with
         // multiple fuzzy syllables, scan one initials bucket and validate
